@@ -112,6 +112,7 @@ content:
     format: json
     fields:
       - { name: term, label: Term, type: string, description: "e.g. 2027 – 2028" }
+      - { name: note, label: Note under "Members", type: text, required: false, description: "How this committee was elected, and anything the By-Laws add. Shown under the Members heading." }
       - name: officers
         label: Chair and Vice-Chair
         type: object
@@ -129,13 +130,13 @@ content:
         list: true
         description: "The order here is the order on the page. Keep the Secretary General last."
         fields:
-          - { name: role, label: Role, type: select, options: { values: ["EC Member", "YPN Member", "Co-opted Member", "Secretary General"] } }
+          - { name: role, label: Role, type: select, options: { values: ["Immediate Past Chair", "EC Member", "YPN Member", "Co-opted Member", "Secretary General"] } }
           - { name: since, label: On the committee since, type: number, description: "The year they first joined, in any capacity. Sets their place in the list." }
           - { name: family, label: Family name, type: string, description: "Used to sort members who joined in the same year." }
           - { name: name, label: Name, type: string }
           - { name: affiliation, label: Affiliation, type: string }
           - { name: country, label: Country or economy, type: string }
-          - { name: photo, label: Photograph, type: image, options: { media: people } }
+          - { name: photo, label: Photograph, type: image, options: { media: people }, required: false, description: "Leave empty until the Secretariat has a portrait. The page shows the member's initials instead." }
           - { name: flag, label: Needs checking, type: string, required: false, description: "Leave empty. Any text here shows as an orange warning tag next to the affiliation." }
 
   # ---------------------------------------------------------------- congresses
@@ -418,6 +419,30 @@ content:
           - { name: affiliation, label: Affiliation, type: string }
           - { name: interests, label: Interests, type: string, required: false }
           - { name: photo, label: Photograph, type: image, options: { media: people } }
+      - name: book
+        label: Featured book
+        type: object
+        description: "The Books section of the Publications page."
+        fields:
+          - { name: eyebrow, label: Label, type: string, description: "e.g. Books · CRC Press · 2023" }
+          - { name: title, label: Title, type: string }
+          - { name: byline, label: Editors line, type: string }
+          - { name: body, label: Description, type: text, list: true }
+          - { name: cover, label: Cover image, type: image, options: { media: uploads }, required: false, description: "Optional. Shown above the facts panel when present." }
+          - name: facts
+            label: Facts panel
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Label, type: string }
+              - { name: value, label: Value, type: string }
+          - name: links
+            label: Links
+            type: object
+            fields:
+              - { name: publisher, label: Publisher page, type: string }
+              - { name: announcement, label: IAHR announcement, type: string }
+              - { name: series, label: IAHR Books series, type: string }
       - name: other_publications
         label: Other IAHR publications
         type: object

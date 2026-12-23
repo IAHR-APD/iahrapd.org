@@ -38,7 +38,7 @@ content/          the site's text, as JSON. This is what the admin screen edits.
   committee.json    Executive Committee
   congresses.json   next congress, archive, proceedings
   awards.json       the three awards and every recipient
-  journal.json      JHER
+  journal.json      JHER, the featured book and the wider IAHR programme
   documents.json    By-Laws, award statements, annual reports
   ec-meetings.json  committee meeting record
   events.json       calendar

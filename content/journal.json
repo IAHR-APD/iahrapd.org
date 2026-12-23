@@ -71,16 +71,74 @@
       "meta": "IAHR · Taylor & Francis"
     },
     {
+      "kind": "Books",
+      "title": "IAHR Books",
+      "note": "Edited volumes on hydraulic engineering and water history, among them the Division's own Water Projects and Technologies in Asia.",
+      "meta": "IAHR · CRC Press"
+    },
+    {
+      "kind": "Monographs",
+      "title": "IAHR Water Monographs",
+      "note": "Reference works in hydraulic engineering and research.",
+      "meta": "IAHR · CRC Press"
+    },
+    {
+      "kind": "Reports",
+      "title": "Reports and white papers",
+      "note": "Technical reports and position papers from the association's technical committees and working groups.",
+      "meta": "IAHR"
+    },
+    {
       "kind": "Magazine",
       "title": "Hydrolink",
       "note": "The association's quarterly magazine for members.",
       "meta": "IAHR"
-    },
-    {
-      "kind": "Monographs",
-      "title": "IAHR Monograph Series",
-      "note": "Reference works in hydraulic engineering and research.",
-      "meta": "IAHR · CRC Press"
     }
-  ]
+  ],
+  "book": {
+    "eyebrow": "Books · CRC Press · 2023",
+    "title": "Water Projects and Technologies in Asia: Historical Perspectives",
+    "byline": "Edited by Hyoseop Woo, Hitoshi Tanaka, Gregory De Costa and Juan Lu — three of the four editors are past Chairs of this Division.",
+    "body": [
+      "The volume gathers accounts of water projects and water technologies from across the region, most of them predating the twentieth century: how the works were planned and built, how flows were calculated and forecast, how they were measured, what materials and labour went into them, and the water culture that grew up around them. Twenty-seven chapters are arranged in five parts — China, Japan, Korea, South Asia and Southeast Asia — which between them cover the Division's own territory.",
+      "**Hitoshi Tanaka** chaired the Division from 2011 to 2014, **Hyoseop Woo** from 2015 to 2018 and **Gregory De Costa** from 2019 to 2022. In its editorship as much as in its subject this is the Asian and Pacific Division's own book, and the Secretariat commends it to members.",
+      "IAHR members are entitled to a thirty per cent discount. The code is issued by the association's membership office, membership@iahr.org."
+    ],
+    "facts": [
+      {
+        "label": "Series",
+        "value": "IAHR Books"
+      },
+      {
+        "label": "Publisher",
+        "value": "CRC Press"
+      },
+      {
+        "label": "Edition",
+        "value": "First, 2023"
+      },
+      {
+        "label": "Extent",
+        "value": "366 pages"
+      },
+      {
+        "label": "Illustrations",
+        "value": "233, in colour"
+      },
+      {
+        "label": "Chapters",
+        "value": "27, in five parts"
+      },
+      {
+        "label": "Member discount",
+        "value": "30 per cent"
+      }
+    ],
+    "links": {
+      "publisher": "https://www.routledge.com/Water-Projects-and-Technologies-in-Asia-Historical-Perspectives/Woo-Tanaka-De-Costa-Lu/p/book/9781032120386",
+      "announcement": "https://www.iahr.org/index/detail/910",
+      "series": "https://www.iahr.org/index/books"
+    },
+    "cover": ""
+  }
 }

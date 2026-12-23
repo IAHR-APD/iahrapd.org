@@ -6,6 +6,7 @@
 Reads the JSON files under content/, writes plain static HTML into dist/.
 Standard library only — no packages to install, nothing to keep up to date.
 """
+import datetime
 import html
 import json
 import os
@@ -333,7 +334,8 @@ def footer(site):
         <li><a href="/congresses/">APD Congresses</a></li>
         <li><a href="/congresses/#hosting">Hosting a Congress</a></li>
         <li><a href="/awards/">Awards</a></li>
-        <li><a href="/publications/">JHER</a></li>
+        <li><a href="/publications/#journal">JHER</a></li>
+        <li><a href="/publications/#books">Books</a></li>
         <li><a href="/gallery/">Gallery</a></li>
       </ul></div>
       <div><h4>Elsewhere</h4><ul>
@@ -344,7 +346,7 @@ def footer(site):
       </ul></div>
     </div>
     <div class="legal">
-      <span>&copy; 2026 %s</span>
+      <span>&copy; %s %s</span>
       <span>Secretariat hosted by KICT</span>
     </div>
   </div>
@@ -354,7 +356,8 @@ def footer(site):
 </html>
 """ % (e(s["host"]), addr,
        e(site["links"]["iahr_global"]), e(site["links"]["iahr_membership"]),
-       e(site["links"]["jher"]), e(site["links"]["kict"]), e(site["full_name"]))
+       e(site["links"]["jher"]), e(site["links"]["kict"]),
+       datetime.date.today().year, e(site["full_name"]))
 
 
 def page(site, path, title, description, body):
@@ -373,6 +376,12 @@ def pagehead(eyebrow, title, lede):
 """ % (e(eyebrow), e(title), inline(lede))
 
 
+def section_nav(items):
+    """A menu of the sections on a long page, so each one can be reached directly."""
+    links = "".join('<a href="%s">%s</a>' % (e(h), e(label)) for h, label in items)
+    return '  <nav class="pagenav" aria-label="On this page"><div class="wrap">%s</div></nav>\n\n' % links
+
+
 def band_head(eyebrow, title, sub="", more=None):
     more_html = '      <a class="more" href="%s">%s</a>\n' % (more[0], more[1]) if more else ""
     sub_html = '\n      <p class="sub">%s</p>' % inline(sub) if sub else ""
@@ -382,7 +391,8 @@ def band_head(eyebrow, title, sub="", more=None):
 """ % (e(eyebrow), e(title), sub_html, more_html)
 
 
-MEMBER_ORDER = ["EC Member", "YPN Member", "Co-opted Member", "Secretary General"]
+MEMBER_ORDER = ["Immediate Past Chair", "EC Member", "YPN Member",
+                "Co-opted Member", "Secretary General"]
 
 
 def in_order(members):
@@ -396,16 +406,53 @@ def in_order(members):
                                           m.get("family", m["name"]), m["name"]))
 
 
+_ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+         "fourteen fifteen sixteen seventeen eighteen nineteen").split()
+_TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+
+
+def spell(n):
+    """Numbers in words, so the prose on the page reads as prose."""
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        return _TENS[n // 10] + ("-" + _ONES[n % 10] if n % 10 else "")
+    return str(n)
+
+
+def past_terms(history, current_term):
+    """Terms that have finished, newest first, and what they add up to.
+
+    Counting here rather than in the copy means the sentence on the governance
+    page stays true when the next term is added to committee-history.json.
+    """
+    terms = [t for t in history["terms"] if t["term"] != current_term]
+    people = {m["name"] for t in terms for m in t["members"]}
+    countries = {m["country"] for t in terms for m in t["members"]}
+    return terms, len(people), len(countries)
+
+
+def initials(name):
+    """Fallback for a member whose photograph the Secretariat does not yet hold."""
+    words = [w for w in name.replace("(", "").replace(")", "").split() if w[:1].isalpha()]
+    return "".join(w[0] for w in words[:2]).upper()
+
+
 def person_card(m):
     flag = ' <span class="tag">%s</span>' % e(m["flag"]) if m.get("flag") else ""
+    if m.get("photo"):
+        portrait = ('<img class="avatar" src="%s" width="420" height="525" '
+                    'loading="lazy" alt="%s">' % (e(m["photo"]), e(m["name"])))
+    else:
+        portrait = '<div class="mono" aria-hidden="true">%s</div>' % e(initials(m["name"]))
     return """        <div class="card">
-          <img class="avatar" src="%s" width="420" height="525" loading="lazy" alt="%s">
+          %s
           <div class="role">%s</div>
           <div class="who">%s</div>
           <div class="aff">%s%s</div>
           <div class="cty">%s</div>
         </div>
-""" % (e(m["photo"]), e(m["name"]), e(m["role"]), e(m["name"]), e(m["affiliation"]), flag, e(m["country"]))
+""" % (portrait, e(m["role"]), e(m["name"]), e(m["affiliation"]), flag, e(m["country"]))
 
 
 def laureate_list(entries):
@@ -718,7 +765,8 @@ def build_about(site, documents):
                 "govern it, and the Division's history since 1973.", body)
 
 
-def build_governance(site, committee, meetings, documents):
+def build_governance(site, committee, meetings, documents, history):
+    terms, people, countries = past_terms(history, committee["term"])
     body = pagehead("How the Division is run", "Governance",
                     "The officers and Executive Committee of the Division, and the public record of its "
                     "meetings and annual reporting.")
@@ -741,7 +789,7 @@ def build_governance(site, committee, meetings, documents):
     body += '  <section class="band" id="members"><div class="wrap">\n'
     body += band_head("Executive Committee · " + committee["term"], "Members",
                       "The Executive Committee is elected for a two-year term and meets at least once a "
-                      "year, normally alongside an IAHR congress.",
+                      "year, normally alongside an IAHR congress. " + committee.get("note", ""),
                       more=("/governance/past-committees/", "Every committee since 2001 →"))
     body += '    <div class="roster-grid">\n'
     body += "".join(person_card(m) for m in in_order(committee["members"]))
@@ -749,9 +797,9 @@ def build_governance(site, committee, meetings, documents):
     body += ('    <a class="onward" href="/governance/past-committees/">\n'
              '      <span class="eyebrow">Since 2001</span>\n'
              '      <strong>Past Executive Committees</strong>\n'
-             '      <span>Fourteen terms, sixty-six members, sixteen countries — '
+             '      <span>%s completed terms, %s members, %s countries &mdash; '
              'the Division\'s committee as it was, term by term.</span>\n'
-             '    </a>\n')
+             '    </a>\n' % (spell(len(terms)).capitalize(), spell(people), spell(countries)))
     body += '  </div></section>\n\n'
 
     inc = committee.get("incoming")
@@ -790,23 +838,36 @@ def build_governance(site, committee, meetings, documents):
              '<th scope="col">Location</th><th scope="col">Held with</th></tr></thead>\n'
              '        <tbody>\n%s        </tbody>\n      </table>\n    </div>\n  </div></section>\n' % rows)
     return page(site, "/governance/", "Governance",
-                "The IAHR-APD Executive Committee for %s and the incoming committee, the Division's "
-                "annual reports to the IAHR Council, and the record of committee meetings."
-                % committee["term"], body)
+                "The IAHR-APD Executive Committee for %s%s, the Division's annual reports to the "
+                "IAHR Council, and the record of committee meetings."
+                % (committee["term"], " and the incoming committee" if inc else ""), body)
 
 
-def build_past_committees(site, history):
-    """One table per term, newest first."""
+def build_past_committees(site, history, committee):
+    """One table per completed term, newest first.
+
+    committee-history.json holds every term including the one now in office, so
+    that the next committee can be recorded as soon as it is elected. The term
+    in office belongs on the governance page, not here, so it is left out.
+    """
+    terms, _, _ = past_terms(history, committee["term"])
     body = pagehead("Since 2001", history["title"], history["lede"])
+    body += ('  <section class="band"><div class="wrap">\n'
+             '    <a class="onward" href="/governance/#members">\n'
+             '      <span class="eyebrow">In office &middot; %s</span>\n'
+             '      <strong>The current Executive Committee</strong>\n'
+             '      <span>The officers and members serving the Division now, with their '
+             'affiliations and photographs.</span>\n'
+             '    </a>\n  </div></section>\n\n' % e(committee["term"]))
 
-    for i, t in enumerate(history["terms"]):
+    for i, t in enumerate(terms):
         rows = "".join('            <tr><td class="ec-role">%s</td><td class="ec-name">%s</td>'
                        '<td class="ec-cty">%s</td></tr>\n'
                        % (e(m["role"]), e(m["name"]), e(m["country"]))
                        for m in t["members"])
         chair = next((m["name"] for m in t["members"] if m["role"] == "Chair"), "")
         body += '  <section class="band%s" id="t%s"><div class="wrap">\n' % (
-            " tint" if i % 2 else "", e(t["term"].replace(" ", "").replace("\u2013", "-")))
+            "" if i % 2 else " tint", e(t["term"].replace(" ", "").replace("\u2013", "-")))
         body += band_head("Executive Committee", t["term"],
                           "Chaired by %s. %d members." % (chair, len(t["members"]))
                           if chair else "%d members." % len(t["members"]))
@@ -1211,6 +1272,41 @@ def build_contact(site):
                 "How to reach the IAHR-APD Secretariat at KICT in Goyang, Republic of Korea.", body)
 
 
+def build_book_band(bk):
+    """The Division's own book, given a section of its own on the Publications page.
+
+    A modal popup was considered and rejected: it would interrupt every visitor,
+    needs scripting to remember that it has been dismissed, and leaves nothing
+    behind for anyone who arrives from a search engine.
+    """
+    facts = "".join('          <div class="row"><span>%s</span><b>%s</b></div>\n'
+                    % (e(f["label"]), e(f["value"])) for f in bk["facts"])
+    cover = ('        <img class="cover" src="%s" alt="Cover of %s">\n'
+             % (e(bk["cover"]), e(bk["title"]))) if bk.get("cover") else ""
+    return """  <section class="band tint" id="books"><div class="wrap">
+%s    <div class="split">
+      <div>
+        <div class="prose">%s</div>
+        <div class="hero-actions" style="margin-top:26px">
+          <a class="btn" href="%s">From the publisher &#8599;</a>
+          <a class="btn ghost" href="%s">IAHR announcement &#8599;</a>
+          <a class="btn ghost" href="%s">IAHR Books series &#8599;</a>
+        </div>
+      </div>
+      <div>
+%s        <div class="sidecard">
+          <div class="cap">The book</div>
+%s        </div>
+      </div>
+    </div>
+  </div></section>
+
+""" % (band_head(bk["eyebrow"], bk["title"], bk["byline"]),
+       "\n".join("<p>%s</p>" % inline(p) for p in bk["body"]),
+       e(bk["links"]["publisher"]), e(bk["links"]["announcement"]),
+       e(bk["links"]["series"]), cover, facts)
+
+
 def build_publications(site, journal, congresses):
     metrics = "".join('          <div class="row"><span>%s</span><b>%s</b></div>\n'
                       % (e(m["label"]), e(m["value"])) for m in journal["metrics"])
@@ -1223,10 +1319,13 @@ def build_publications(site, journal, congresses):
           </div>
 """ % (e(ed["photo"]), e(ed["name"]), e(ed["name"]), e(ed["affiliation"]), interests)
 
-    body = pagehead("Journal and proceedings", "Publications",
-                    "The Division publishes through its house journal, through the proceedings of its "
-                    "biennial congresses, and through the wider IAHR publishing programme.")
-    body += """  <section class="band tint"><div class="wrap">
+    body = pagehead("Journal, books and proceedings", "Publications",
+                    "The Division publishes through its house journal, through the IAHR book series, "
+                    "through the proceedings of its biennial congresses, and through the wider IAHR "
+                    "publishing programme.")
+    body += section_nav([("#journal", journal["abbreviation"]), ("#books", "Books"),
+                         ("#proceedings", "Proceedings"), ("#elsewhere", "Also from IAHR")])
+    body += """  <section class="band" id="journal"><div class="wrap">
     <div class="split">
       <div>
         <div class="eyebrow">%s</div>
@@ -1248,12 +1347,14 @@ def build_publications(site, journal, congresses):
     </div>
   </div></section>
 
-  <section class="band"><div class="wrap">
 """ % (e(journal["eyebrow"]), e(journal["title"]),
        "\n".join("<p>%s</p>" % inline(p) for p in journal["body"]),
        e(site["links"]["jher"]), e(site["links"]["jher"]),
        e(journal["metrics_year"]), metrics, editors)
 
+    body += build_book_band(journal["book"])
+
+    body += '  <section class="band" id="proceedings"><div class="wrap">\n'
     body += band_head("Congress proceedings", "Proceedings archive",
                       "Proceedings are produced by each host institution. Where a permanent link exists "
                       "it is recorded here; earlier volumes are held by the Secretariat.")
@@ -1277,16 +1378,18 @@ def build_publications(site, journal, congresses):
     </div>
   </div></section>
 
-  <section class="band tint"><div class="wrap">
 """ % rows
-    body += band_head("Also from IAHR", "Wider publishing programme")
+    body += '  <section class="band tint" id="elsewhere"><div class="wrap">\n'
+    body += band_head("Also from IAHR", "Wider publishing programme",
+                      "The association publishes under the categories below; the Division's own "
+                      "journal and book are set out above.")
     cards = "".join("""      <div class="person"><div class="role">%s</div><div class="who">%s</div>
         <div class="aff">%s</div><div class="country">%s</div></div>
 """ % (e(o["kind"]), e(o["title"]), e(o["note"]), e(o["meta"])) for o in journal["other_publications"])
     body += '    <div class="leaders">\n%s    </div>\n  </div></section>\n' % cards
     return page(site, "/publications/", "Publications",
-                "The Journal of Hydro-environment Research, the congress proceedings archive and the "
-                "wider IAHR publishing programme.", body)
+                "The Journal of Hydro-environment Research, the IAHR book series, the congress "
+                "proceedings archive and the wider IAHR publishing programme.", body)
 
 
 # ---------------------------------------------------------------- extras
@@ -1338,9 +1441,9 @@ def main():
     print("pages")
     write("/", build_home(site, congresses, news, events, documents, journal, awards, hero))
     write("/about/", build_about(site, documents))
-    write("/governance/", build_governance(site, committee, meetings, documents))
+    write("/governance/", build_governance(site, committee, meetings, documents, history))
     write("/governance/past-committees/",
-          build_past_committees(site, history))
+          build_past_committees(site, history, committee))
     write("/congresses/", build_congresses(site, congresses, documents))
     write("/awards/", build_awards(site, awards, documents))
     write("/publications/", build_publications(site, journal, congresses))
