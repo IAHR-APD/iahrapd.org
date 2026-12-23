@@ -1,6 +1,6 @@
 {
   "term": "2027 – 2028",
-  "note": "Elected by the Executive Committee in Incheon on 22 July 2026. Under By-law Article 6.3 the retiring Chair continues on the committee in an advisory role for one term.",
+  "note": "Elected by the Executive Committee in Incheon on 22 July 2026.",
   "officers": [
     {
       "role": "Chair of the Division",
@@ -19,15 +19,6 @@
     }
   ],
   "members": [
-    {
-      "role": "Immediate Past Chair",
-      "name": "Prof. Norio Tanaka",
-      "affiliation": "Saitama University",
-      "country": "Japan",
-      "photo": "/assets/people/tanaka.jpg",
-      "since": 2015,
-      "family": "Tanaka"
-    },
     {
       "role": "EC Member",
       "name": "Intan Supraba",
@@ -105,7 +96,7 @@
       "name": "Kenichiro Kobayashi",
       "affiliation": "Saitama University",
       "country": "Japan",
-      "photo": "",
+      "photo": "/assets/people/kobayashi.jpg",
       "since": 2027,
       "family": "Kobayashi"
     },
@@ -114,7 +105,7 @@
       "name": "Induka Werellagama",
       "affiliation": "Wellington Institute of Technology",
       "country": "New Zealand",
-      "photo": "",
+      "photo": "/assets/people/werellagama.jpg",
       "since": 2027,
       "family": "Werellagama"
     },
