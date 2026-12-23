@@ -139,6 +139,37 @@ content:
           - { name: photo, label: Photograph, type: image, options: { media: people }, required: false, description: "Leave empty until the Secretariat has a portrait. The page shows the member's initials instead." }
           - { name: flag, label: Needs checking, type: string, required: false, description: "Leave empty. Any text here shows as an orange warning tag next to the affiliation." }
 
+  # ---------------------------------------------------------------- greeting
+  - name: greeting
+    label: Home page greeting
+    type: file
+    path: content/greeting.json
+    format: json
+    fields:
+      - { name: show, label: Show it, type: boolean, description: "Turn this off and the greeting disappears from the home page." }
+      - { name: until, label: Last day shown, type: date, options: { format: yyyy-MM-dd }, description: "After this date it stops appearing on its own, even if Show it is still on." }
+      - { name: id, label: Version tag, type: string, description: "Change this when you write a new greeting, so that people who closed the last one see the new one." }
+      - { name: from_year, label: Year leaving, type: string }
+      - { name: to_year, label: Year arriving, type: string }
+      - { name: eyebrow, label: Label, type: string }
+      - { name: title, label: Heading, type: string }
+      - { name: body, label: Paragraphs, type: text, list: true, description: "One box per paragraph. Wrap a name in **two asterisks** to set it in bold." }
+      - name: memoriam
+        label: In memoriam
+        type: object
+        required: false
+        description: "Leave both boxes empty if there is nothing to record."
+        fields:
+          - { name: cap, label: Label, type: string }
+          - { name: text, label: Text, type: text }
+      - { name: signoff, label: Signed, type: string }
+      - name: link
+        label: Button
+        type: object
+        fields:
+          - { name: href, label: Address, type: string }
+          - { name: label, label: Wording, type: string }
+
   # ---------------------------------------------------------------- congresses
   - name: congresses
     label: Congresses

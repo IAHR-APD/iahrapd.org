@@ -9,6 +9,7 @@ Standard library only — no packages to install, nothing to keep up to date.
 import datetime
 import html
 import json
+import math
 import os
 import re
 import shutil
@@ -535,7 +536,80 @@ def doc_links(docs, kind, version=True):
         rows += ('        <li>\n          <div class="line"><a class="t" href="%s">%s</a>%s</div>%s\n        </li>\n'
                  % (e(d["url"]), e(d["title"]), pdf, ver))
     return '      <ul class="doclist">\n%s      </ul>\n' % rows
-def build_home(site, congresses, news, events, documents, journal, awards, hero):
+def year_art(width=720, height=250, lines=20):
+    """Contour lines over deep water — the motif the home page draws behind its
+    headline, worked out here so the greeting carries no image file with it."""
+    paths = ""
+    for i in range(lines):
+        t = i / (lines - 1.0)
+        pts = []
+        for x in range(0, width + 1, 18):
+            p = x / float(width)
+            y = (height * (0.10 + t * 1.02)
+                 - math.sin(p * 3.1 + i * 0.28) * (9 + i * 1.5)
+                 - math.sin(p * 7.4 + i * 0.11) * (3 + i * 0.45))
+            pts.append("%.1f,%.1f" % (x, y))
+        paths += ('    <polyline points="%s" fill="none" stroke="#fff" '
+                  'stroke-opacity="%.3f" stroke-width="1"/>\n'
+                  % (" ".join(pts), 0.05 + 0.11 * (1 - t)))
+    return """  <svg viewBox="0 0 %d %d" width="%d" height="%d" preserveAspectRatio="xMidYMid slice"
+       aria-hidden="true" focusable="false">
+    <defs><linearGradient id="greet-g" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#0C6494"/><stop offset="1" stop-color="#083F61"/>
+    </linearGradient></defs>
+    <rect width="%d" height="%d" fill="url(#greet-g)"/>
+%s  </svg>
+""" % (width, height, width, height, width, height, paths)
+
+
+def build_greeting(g):
+    """A seasonal notice on the home page, shown once per visitor until the date
+    in greeting.json passes. Set "show" to false, or let the date go by, and it
+    stops appearing; nothing else needs touching."""
+    if not g.get("show"):
+        return ""
+    if datetime.date.today() > datetime.date.fromisoformat(g["until"]):
+        return ""                      # already past; leave it out of the page
+
+    mem = g.get("memoriam")
+    mem_html = ('      <div class="greet-memoriam">\n        <div class="cap">%s</div>\n'
+                '        <p>%s</p>\n      </div>\n'
+                % (e(mem["cap"]), inline(mem["text"]))) if mem else ""
+    link = g.get("link")
+    link_html = ('<a class="btn" href="%s">%s &rarr;</a>'
+                 % (e(link["href"]), e(link["label"]))) if link else ""
+
+    return """
+<div class="greet" id="greet" hidden role="dialog" aria-modal="true"
+     aria-labelledby="greet-title" data-id="%s" data-until="%s">
+  <div class="greet-card">
+    <button class="greet-close" id="greet-close" type="button" aria-label="Close">&times;</button>
+    <div class="greet-scroll">
+    <div class="greet-art">
+%s      <div class="greet-years">
+        <span class="from">%s &rarr;</span>
+        <b class="to">%s</b>
+        <span class="who">Asian and Pacific Division</span>
+      </div>
+    </div>
+    <div class="greet-body">
+      <div class="eyebrow">%s</div>
+      <h2 id="greet-title">%s</h2>
+%s%s      <p class="greet-sign">&mdash; %s</p>
+      <div class="greet-actions">
+        %s<button class="btn ghost" id="greet-dismiss" type="button">Close</button>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+""" % (e(g["id"]), e(g["until"]), year_art(), e(g["from_year"]), e(g["to_year"]),
+       e(g["eyebrow"]), e(g["title"]),
+       "".join("      <p>%s</p>\n" % inline(p) for p in g["body"]),
+       mem_html, e(g["signoff"]), link_html)
+
+
+def build_home(site, congresses, news, events, documents, journal, awards, hero, greeting):
     nxt = congresses["next"]
     theme = e(nxt["theme"]) if nxt.get("theme") else "Theme to be announced by the Local Organising Committee."
 
@@ -678,6 +752,8 @@ def build_home(site, congresses, news, events, documents, journal, awards, hero)
        e(journal["title"]), inline(journal["body"][0]), e(site["links"]["jher"]),
        e(journal["metrics_year"]), metrics,
        )
+
+    body += build_greeting(greeting)
 
     return page(site, "/", site["short_name"],
                 "IAHR-APD — the Asian and Pacific Division of the International Association for "
@@ -1430,6 +1506,7 @@ def main():
     meetings = load("ec-meetings.json")
     awards = load("awards.json")
     journal = load("journal.json")
+    greeting = load("greeting.json")
     events = load("events.json")
     gallery = load_gallery()
     hero = load("hero.json")
@@ -1439,7 +1516,8 @@ def main():
     news = load_news()
 
     print("pages")
-    write("/", build_home(site, congresses, news, events, documents, journal, awards, hero))
+    write("/", build_home(site, congresses, news, events, documents, journal, awards, hero,
+                            greeting))
     write("/about/", build_about(site, documents))
     write("/governance/", build_governance(site, committee, meetings, documents, history))
     write("/governance/past-committees/",

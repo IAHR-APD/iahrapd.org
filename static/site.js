@@ -162,6 +162,61 @@
     });
   }
 
+  // ---------------------------------------------------------------- greeting
+  // Opens once per visitor, and only while greeting.json's date still stands.
+  // The build leaves the markup out altogether once that date has passed; this
+  // second check is for the copy a browser has had in its cache since before.
+  var greet = document.getElementById('greet');
+  if (greet) {
+    var greetKey = 'apd-greeting-' + greet.dataset.id;
+    var greetCard = greet.querySelector('.greet-card');
+    var seen = false;
+    try { seen = window.localStorage.getItem(greetKey) === '1'; } catch (err) {}
+
+    var expired = new Date() > new Date(greet.dataset.until + 'T23:59:59');
+    var lastFocus = null;
+
+    function shutGreeting() {
+      greet.classList.remove('on');
+      greet.hidden = true;
+      document.body.style.overflow = '';
+      try { window.localStorage.setItem(greetKey, '1'); } catch (err) {}
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    if (!seen && !expired) {
+      setTimeout(function () {
+        lastFocus = document.activeElement;
+        greet.hidden = false;
+        document.body.style.overflow = 'hidden';
+        void greet.offsetHeight;        // settle the layout so the fade has a start
+        greet.classList.add('on');
+        document.getElementById('greet-close').focus();
+      }, 550);
+
+      greet.addEventListener('click', function (ev) {
+        // The backdrop closes it; the card itself does not, except for its
+        // own buttons and the link out to the new committee.
+        var hit = ev.target.closest ? ev.target.closest('#greet-close, #greet-dismiss, .greet-actions a') : null;
+        if (ev.target === greet || hit) {
+          shutGreeting();
+        }
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (greet.hidden) return;
+        if (ev.key === 'Escape') { shutGreeting(); return; }
+        if (ev.key !== 'Tab') return;
+        // Keep the keyboard inside the dialog while it is open.
+        var stops = greetCard.querySelectorAll('a[href], button');
+        if (!stops.length) return;
+        var first = stops[0], last = stops[stops.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { last.focus(); ev.preventDefault(); }
+        else if (!ev.shiftKey && document.activeElement === last) { first.focus(); ev.preventDefault(); }
+      });
+    }
+  }
+
   // ---------------------------------------------------------------- email links
   // Addresses are split in the markup so they are not sitting in the page
   // source as plain text for address scrapers to collect.

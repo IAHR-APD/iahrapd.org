@@ -1,0 +1,22 @@
+{
+  "show": true,
+  "id": "2026-year-end",
+  "until": "2027-02-08",
+  "from_year": "2026",
+  "to_year": "2027",
+  "eyebrow": "Season's greetings",
+  "title": "With thanks for the year behind us",
+  "body": [
+    "The Secretariat sends its warmest wishes to every member of the Asian and Pacific Division for the new year, and for the Lunar New Year that follows on 6 February. 2026 brought the Division to Incheon for the 25th Congress and set it on the road to Wellington in 2028.",
+    "On 1 January the Division passes into new hands. **Prof. S. A. Sannasiraj** of IIT Madras takes the chair and **Prof. Sung-Uk Choi** of Yonsei University becomes Vice-Chair, leading a committee drawn from eleven countries and economies. Our thanks go to **Prof. Norio Tanaka**, who has chaired the Division since 2023 and who stays on in an advisory role."
+  ],
+  "memoriam": {
+    "cap": "In memoriam",
+    "text": "The year also took a colleague. **Prof. Asaad Y. Shamseldin** of the University of Auckland, a member of the Executive Committee since 2023, died this year. The Division records its gratitude for his service and extends its sympathy to his family and colleagues."
+  },
+  "signoff": "The IAHR-APD Secretariat",
+  "link": {
+    "href": "/governance/",
+    "label": "Meet the 2027 – 2028 committee"
+  }
+}
